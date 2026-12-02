@@ -1,0 +1,16 @@
+{
+  "name": "chess-arena-3d-ws-server",
+  "version": "1.0.0",
+  "description": "WebSocket room relay server for 3D Chess Arena (Render.com ready)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test_server.js"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
