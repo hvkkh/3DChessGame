@@ -100,7 +100,8 @@ function createChessRelayServer(listenPort = PORT) {
             guestColor,
             fen: String(msg.fen || INITIAL_FEN),
             whiteTimeSec: Number(msg.whiteTimeSec || 0),
-            blackTimeSec: Number(msg.blackTimeSec || 0)
+            blackTimeSec: Number(msg.blackTimeSec || 0),
+            musicState: null
           };
           rooms.set(code, room);
           ws._roomCode = code;
@@ -142,6 +143,9 @@ function createChessRelayServer(listenPort = PORT) {
             playerName: String(msg.playerName || "Guest"),
             characterId: String(msg.characterId || "character_02")
           });
+          if (room.musicState) {
+            safeSend(ws, room.musicState);
+          }
           break;
         }
 
@@ -149,7 +153,10 @@ function createChessRelayServer(listenPort = PORT) {
         case "STATE_SYNC":
         case "RESIGN":
         case "REMATCH_REQUEST":
-        case "REMATCH_ACCEPT": {
+        case "REMATCH_ACCEPT":
+        case "MUSIC_SYNC":
+        case "CHAT_MESSAGE":
+        case "VOICE_CHUNK": {
           const code = ws._roomCode;
           const room = code ? rooms.get(code) : null;
           if (!room) {
@@ -164,6 +171,8 @@ function createChessRelayServer(listenPort = PORT) {
             room.fen = INITIAL_FEN;
             room.whiteTimeSec = 0;
             room.blackTimeSec = 0;
+          } else if (msg.type === "MUSIC_SYNC") {
+            room.musicState = msg;
           }
           const peer = ws === room.hostWs ? room.guestWs : room.hostWs;
           safeSend(peer, msg);

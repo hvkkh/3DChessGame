@@ -76,7 +76,35 @@ async function runTests() {
     assert.strictEqual(moveOnGuest.from, "e2");
     assert.strictEqual(moveOnGuest.to, "e4");
 
-    // 4. Exchange RESIGN
+    // 4. Exchange MUSIC_SYNC, CHAT_MESSAGE, and VOICE_CHUNK
+    const guestMusicPromise = nextJson(guestWs);
+    hostWs.send(
+      JSON.stringify({
+        type: "MUSIC_SYNC",
+        sourceType: "YOUTUBE",
+        trackId: "dQw4w9WgXcQ",
+        title: "YT Track",
+        action: "CHANGE",
+        positionMs: 1200
+      })
+    );
+    const musicOnGuest = await guestMusicPromise;
+    assert.strictEqual(musicOnGuest.type, "MUSIC_SYNC");
+    assert.strictEqual(musicOnGuest.trackId, "dQw4w9WgXcQ");
+
+    const hostChatPromise = nextJson(hostWs);
+    guestWs.send(JSON.stringify({ type: "CHAT_MESSAGE", senderName: "VitaGuest", message: "glhf!", sentAtEpochMs: 1000 }));
+    const chatOnHost = await hostChatPromise;
+    assert.strictEqual(chatOnHost.type, "CHAT_MESSAGE");
+    assert.strictEqual(chatOnHost.message, "glhf!");
+
+    const guestVoicePromise = nextJson(guestWs);
+    hostWs.send(JSON.stringify({ type: "VOICE_CHUNK", senderName: "AoiHost", seq: 1, codec: "ADPCM_4", sampleRate: 16000, payloadBase64: "AAAA" }));
+    const voiceOnGuest = await guestVoicePromise;
+    assert.strictEqual(voiceOnGuest.type, "VOICE_CHUNK");
+    assert.strictEqual(voiceOnGuest.seq, 1);
+
+    // 5. Exchange RESIGN
     const hostResignPromise = nextJson(hostWs);
     guestWs.send(JSON.stringify({ type: "RESIGN", byColor: "BLACK" }));
     const resignOnHost = await hostResignPromise;
